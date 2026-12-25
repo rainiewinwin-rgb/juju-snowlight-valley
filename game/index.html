@@ -73,18 +73,25 @@ cv.addEventListener('touchmove',e=>{const t=e.touches[0];mouse.x=t.clientX;mouse
 cv.addEventListener('touchend',e=>{mouse.down=false;interact()});
 cv.addEventListener('mousedown',()=>{mouse.down=true;if(!started)started=true;});
 addEventListener('mouseup',()=>mouse.down=false);
+function clearInput(){keys={};mouse.down=false}
+addEventListener('blur',clearInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 function say(s){toast=s;toastUntil=performance.now()+4200}
+function syncQuest(){
+ if(quest===1&&BEACONS.every(b=>b.lit)){quest=2;say('All beacons lit! Now gather 15 fallen stars ⭐');return true}
+ return false;
+}
 function interact(){
  const now=performance.now();
  for(const n of npcs)if(Math.hypot(n.x-player.x,n.y-player.y)<80){
    say(n.name+': “'+n.line+'”');
-   if(n.name==='titi'&&quest===0){quest=1;say('titi: “Four beacons, Juju. Follow the lamp road east!”')}
+   if(n.name==='titi'&&quest===0){quest=1;say('titi: “Four beacons, Juju. Follow the lamp road east!”');syncQuest()}
    else if(n.name==='titi'&&quest===2&&starCount>=15){quest=3;won=true;say('titi: “The whole valley glows! You did it, Juju! 🎉”')}
    return;}
  for(const b of BEACONS)if(!b.lit&&Math.hypot(b.x-player.x,b.y-player.y)<90){
    b.lit=true;for(let i=0;i<70;i++)particles.push({x:b.x,y:b.y-60,vx:(Math.random()-.5)*7,vy:-Math.random()*6-2,life:1,col:['#ffd76e','#ff9d3c','#fff4e0'][i%3]});const n=BEACONS.filter(x=>x.lit).length;
    say('🔥 Beacon lit! '+n+' / 4');chime(659);setTimeout(()=>chime(988),160);
-   if(n===4&&quest===1){quest=2;say('All beacons lit! Now gather 15 fallen stars ⭐')}
+   syncQuest();
    return;}
 }
 // ---- drawing helpers ----
