@@ -30,16 +30,43 @@ const LAND=[
 const BEACONS=[{x:3050,y:560},{x:700,y:1920},{x:2900,y:1920},{x:1800,y:560}].map(b=>({...b,lit:false}));
 // ---- scenery ----
 const trees=[],rocks=[],houses=[],lamps=[],stars=[],snowmen=[];
-for(let i=0;i<420;i++){const x=rr(60,WORLD.w-60),y=rr(60,WORLD.h-60);
- if(LAND.some(l=>Math.hypot(l.x-x,l.y-y)<190))continue;
- if(Math.hypot(x-1850,y-1350)<330)continue; // keep the lake clear
+const drifts=[],bushes=[],crystals=[],stalls=[],signs=[],sleds=[];
+// dense pine forest: clustered groves plus scattered singles
+for(let g=0;g<70;g++){const gx=rr(90,WORLD.w-90),gy=rr(90,WORLD.h-90);
+ if(LAND.some(l=>Math.hypot(l.x-gx,l.y-gy)<230))continue;
+ if(Math.hypot(gx-1850,gy-1350)<380)continue;
+ const n=4+Math.floor(rnd()*6);
+ for(let i=0;i<n;i++)trees.push({x:gx+rr(-110,110),y:gy+rr(-80,80),s:rr(.65,1.55),ph:rnd()*6.28});}
+for(let i=0;i<260;i++){const x=rr(60,WORLD.w-60),y=rr(60,WORLD.h-60);
+ if(LAND.some(l=>Math.hypot(l.x-x,l.y-y)<170))continue;
+ if(Math.hypot(x-1850,y-1350)<340)continue; // keep the lake clear
  trees.push({x,y,s:rr(.7,1.5),ph:rnd()*6.28});}
-for(let i=0;i<90;i++)rocks.push({x:rr(60,WORLD.w-60),y:rr(60,WORLD.h-60),s:rr(.5,1.4)});
-for(let i=0;i<9;i++){const a=i/9*6.28;houses.push({x:520+Math.cos(a)*rr(90,170),y:520+Math.sin(a)*rr(80,150),hue:rr(0,40),s:rr(.85,1.2)});}
+for(let i=0;i<150;i++)rocks.push({x:rr(60,WORLD.w-60),y:rr(60,WORLD.h-60),s:rr(.5,1.4)});
+// village ring + cozy cabins dotted at the other landmarks
+for(let i=0;i<11;i++){const a=i/11*6.28;houses.push({x:520+Math.cos(a)*rr(95,185),y:520+Math.sin(a)*rr(85,165),hue:rr(0,40),s:rr(.85,1.25)});}
+for(const l of LAND.slice(1))for(let i=0;i<3;i++){const a=rnd()*6.28,d=rr(150,240);
+ houses.push({x:l.x+Math.cos(a)*d,y:l.y+Math.sin(a)*d*.75,hue:rr(0,40),s:rr(.7,1.05)});}
 for(let i=0;i<26;i++){const t=i/25;lamps.push({x:520+(3050-520)*t+Math.sin(t*9)*120,y:520+(430-520)*t+Math.cos(t*7)*90});}
 stars.push({x:640,y:700,got:false,ph:1},{x:820,y:760,got:false,ph:2},{x:1020,y:720,got:false,ph:3});
 for(let i=0;i<37;i++)stars.push({x:rr(120,WORLD.w-120),y:rr(120,WORLD.h-120),got:false,ph:rnd()*6.28});
-for(let i=0;i<7;i++)snowmen.push({x:rr(300,WORLD.w-300),y:rr(300,WORLD.h-300)});
+for(let i=0;i<14;i++)snowmen.push({x:rr(300,WORLD.w-300),y:rr(300,WORLD.h-300)});
+// snow drifts, frosted bushes and ice crystals fill the empty snow
+for(let i=0;i<220;i++)drifts.push({x:rr(40,WORLD.w-40),y:rr(40,WORLD.h-40),rx:rr(36,110),ry:rr(10,26)});
+for(let i=0;i<160;i++){const x=rr(60,WORLD.w-60),y=rr(60,WORLD.h-60);
+ if(Math.hypot(x-1850,y-1350)<350)continue;
+ bushes.push({x,y,s:rr(.7,1.4),berry:rnd()<.45});}
+for(let i=0;i<46;i++){const a=rnd()*6.28,d=rr(120,420);
+ crystals.push({x:1800+Math.cos(a)*d,y:470+Math.sin(a)*d*.55,s:rr(.6,1.5),ph:rnd()*6.28});}
+for(let i=0;i<26;i++)crystals.push({x:rr(120,WORLD.w-120),y:rr(120,WORLD.h-120),s:rr(.45,.9),ph:rnd()*6.28});
+// village market stalls with striped awnings
+for(let i=0;i<5;i++)stalls.push({x:400+i*62,y:742+((i%2)*36),hue:[355,150,210,28,275][i]});
+// wooden signposts where paths meet landmarks
+for(const l of LAND)signs.push({x:l.x+120,y:l.y+96,label:l.name.split(' ')[0]});
+for(let i=0;i<8;i++)sleds.push({x:1800+rr(-260,260),y:2240+rr(-70,110),a:rr(-.5,.5),hue:[355,210,150,28][i%4]});
+// keep spawn, titi and every beacon approach clear of colliders
+const CLEAR=[{x:520,y:640,r:110},{x:560,y:560,r:90},...BEACONS.map(b=>({x:b.x,y:b.y,r:105}))];
+for(let i=houses.length-1;i>=0;i--)if(CLEAR.some(c=>Math.hypot(houses[i].x-c.x,houses[i].y-c.y)<c.r))houses.splice(i,1);
+for(let i=trees.length-1;i>=0;i--)if(CLEAR.some(c=>Math.hypot(trees[i].x-c.x,trees[i].y-c.y)<c.r*.8))trees.splice(i,1);
 // river path (visual route across the world)
 const river=[];for(let i=0;i<=40;i++){const t=i/40;river.push({x:200+t*3200,y:1500+Math.sin(t*6.5)*260-t*500});}
 // ---- NPCs & quests ----
@@ -53,6 +80,16 @@ const npcs=[
 const player={x:520,y:640,vx:0,vy:0,face:1,step:0,stamina:1};
 let cam={x:0,y:0},keys={},mouse={x:0,y:0,down:false},t0=performance.now(),started=false,won=false;
 let particles=[],discovered=new Set(),muted=false,audioCtx=null;
+let footprints=[],lastPrint={x:520,y:640},printSide=1,auroraBoost=0;
+let cocoa=0,gifts=0;
+const REWARDS={5:['☕ Hot cocoa from titi! Stamina refilled.','cocoa'],
+ 10:['🎁 A tiny gift box! Inside: a golden bell for your scarf.','gift'],
+ 15:['☕ Cocoa with marshmallows — 15 stars! Stamina refilled.','cocoa'],
+ 20:['🎁 Gift box! A knitted hat, fox-ear sized.','gift'],
+ 25:['☕ Spiced cocoa — 25 stars! Stamina refilled.','cocoa'],
+ 30:['🎁 Gift box! A pocket telescope for aurora watching.','gift'],
+ 35:['☕ The last cocoa is the warmest. Stamina refilled.','cocoa'],
+ 40:['🎁🎉 Every star found! The valley throws you a cocoa party!','gift']};
 function chime(f){if(muted)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f||880;o.type='sine';g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.5);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.5)}catch(e){}}
 let quest=0,starCount=0,toast='',toastUntil=0,bigMap=false,interactTarget=null;
 const QUESTS=[
@@ -83,15 +120,18 @@ function syncQuest(){
 }
 function interact(){
  const now=performance.now();
+ // unlit beacons first: villagers stand near them and must not steal the E press
+ for(const b of BEACONS)if(!b.lit&&Math.hypot(b.x-player.x,b.y-player.y)<90){
+   b.lit=true;b.burst=now;auroraBoost=1; // sky answers with an aurora burst
+   for(let i=0;i<130;i++)particles.push({x:b.x,y:b.y-60,vx:(Math.random()-.5)*9,vy:-Math.random()*8-2,life:1.25,col:['#ffd76e','#ff9d3c','#fff4e0','#5ff2b8','#7cc7ff'][i%5]});
+   const n=BEACONS.filter(x=>x.lit).length;
+   say('🔥 Beacon lit! '+n+' / 4 — the aurora answers!');chime(659);setTimeout(()=>chime(988),160);setTimeout(()=>chime(1319),340);
+   syncQuest();
+   return;}
  for(const n of npcs)if(Math.hypot(n.x-player.x,n.y-player.y)<80){
    say(n.name+': “'+n.line+'”');
    if(n.name==='titi'&&quest===0){quest=1;say('titi: “Four beacons, Juju. Follow the lamp road east!”');syncQuest()}
    else if(n.name==='titi'&&quest===2&&starCount>=15){quest=3;won=true;say('titi: “The whole valley glows! You did it, Juju! 🎉”')}
-   return;}
- for(const b of BEACONS)if(!b.lit&&Math.hypot(b.x-player.x,b.y-player.y)<90){
-   b.lit=true;for(let i=0;i<70;i++)particles.push({x:b.x,y:b.y-60,vx:(Math.random()-.5)*7,vy:-Math.random()*6-2,life:1,col:['#ffd76e','#ff9d3c','#fff4e0'][i%3]});const n=BEACONS.filter(x=>x.lit).length;
-   say('🔥 Beacon lit! '+n+' / 4');chime(659);setTimeout(()=>chime(988),160);
-   syncQuest();
    return;}
 }
 // ---- drawing helpers ----
@@ -114,6 +154,51 @@ function house(h){
  ctx.fillStyle='#5b3a2a';ctx.fillRect(x-8*s,y+2*s,16*s,24*s);
  ctx.fillStyle='#ffd76e';ctx.fillRect(x-26*s,y-12*s,13*s,13*s);ctx.fillRect(x+13*s,y-12*s,13*s,13*s);
  ctx.strokeStyle='rgba(90,58,42,.8)';ctx.strokeRect(x-26*s,y-12*s,13*s,13*s);ctx.strokeRect(x+13*s,y-12*s,13*s,13*s);
+}
+function stall(s){
+ ellipse(s.x,s.y+20,34,8,'rgba(20,30,60,.25)');
+ ctx.fillStyle='#8a6a4a';ctx.fillRect(s.x-26,s.y-6,52,26);
+ ctx.fillStyle='#6e5238';ctx.fillRect(s.x-26,s.y-6,52,6);
+ for(let i=0;i<6;i++){ctx.fillStyle=i%2?'#fff4e0':`hsl(${s.hue},65%,52%)`;
+  ctx.beginPath();ctx.moveTo(s.x-32+i*11,s.y-8);ctx.lineTo(s.x-21+i*11,s.y-8);ctx.lineTo(s.x-16+i*11,s.y-30);ctx.lineTo(s.x-27+i*11,s.y-30);ctx.closePath();ctx.fill();}
+ ctx.fillStyle='#5b4632';ctx.fillRect(s.x-29,s.y-10,4,30);ctx.fillRect(s.x+25,s.y-10,4,30);
+ // cocoa mugs and gift boxes on the counter
+ ctx.fillStyle='#c93b3b';ctx.fillRect(s.x-16,s.y-14,8,8);ctx.fillStyle='#2e8b6e';ctx.fillRect(s.x+2,s.y-15,10,10);
+ ctx.strokeStyle='#ffd76e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x+7,s.y-15);ctx.lineTo(s.x+7,s.y-5);ctx.stroke();
+}
+function signpost(s){
+ ctx.fillStyle='#6e5238';ctx.fillRect(s.x-2.5,s.y-34,5,36);
+ ctx.fillStyle='#a98a68';ctx.beginPath();ctx.roundRect(s.x-30,s.y-52,60,17,4);ctx.fill();
+ ctx.strokeStyle='#6e5238';ctx.stroke();
+ ctx.fillStyle='#3d2c1c';ctx.font='bold 11px Georgia';ctx.textAlign='center';
+ ctx.fillText(s.label,s.x,s.y-40);
+ ctx.fillStyle='#fff';ellipse(s.x,s.y-54,26,5,'rgba(255,255,255,.9)');
+}
+function sled(s){
+ ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);
+ ctx.strokeStyle='#7a5a3a';ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(-24,8);ctx.lineTo(22,8);ctx.quadraticCurveTo(32,8,32,-2);ctx.stroke();
+ ctx.fillStyle=`hsl(${s.hue},60%,48%)`;ctx.fillRect(-22,-4,44,7);
+ ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(-22,-7,44,4);
+ ctx.restore();
+}
+function crystal(c,time){
+ const tw=.75+Math.sin(time/600+c.ph)*.25,s=c.s;
+ ctx.fillStyle=`rgba(150,210,250,${.75*tw})`;
+ ctx.beginPath();ctx.moveTo(c.x-9*s,c.y);ctx.lineTo(c.x,c.y-42*s);ctx.lineTo(c.x+9*s,c.y);ctx.closePath();ctx.fill();
+ ctx.fillStyle=`rgba(210,240,255,${.8*tw})`;
+ ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(c.x,c.y-42*s);ctx.lineTo(c.x+9*s,c.y);ctx.closePath();ctx.fill();
+ ctx.fillStyle=`rgba(120,190,245,${.65*tw})`;
+ ctx.beginPath();ctx.moveTo(c.x+6*s,c.y);ctx.lineTo(c.x+16*s,c.y-24*s);ctx.lineTo(c.x+20*s,c.y);ctx.closePath();ctx.fill();
+}
+function bush(b){
+ ellipse(b.x,b.y+6*b.s,20*b.s,7*b.s,'rgba(20,30,60,.18)');
+ ctx.fillStyle='#2e5d4a';
+ for(const[dx,dy,r]of[[-11,0,12],[0,-8,15],[11,0,12]]){ctx.beginPath();ctx.arc(b.x+dx*b.s,b.y+dy*b.s,r*b.s,0,6.29);ctx.fill();}
+ ctx.fillStyle='rgba(255,255,255,.9)';
+ for(const[dx,dy,r]of[[-9,-7,8],[2,-15,10],[12,-6,7]]){ctx.beginPath();ctx.arc(b.x+dx*b.s,b.y+dy*b.s,r*b.s,0,6.29);ctx.fill();}
+ if(b.berry){ctx.fillStyle='#d6455a';
+  for(const[dx,dy]of[[-12,-2],[4,-10],[13,-1],[-2,2]]){ctx.beginPath();ctx.arc(b.x+dx*b.s,b.y+dy*b.s,2.6*b.s,0,6.29);ctx.fill();}}
 }
 function fox(x,y,face,step,moving){
  const bob=moving?Math.abs(Math.sin(step))*3:Math.sin(performance.now()/600)*1.2;
@@ -160,7 +245,16 @@ function beacon(b,time){
  ctx.fillStyle='#6b5a4a';ctx.fillRect(b.x-7,b.y-46,14,46);
  ctx.fillStyle='#8a7663';ctx.fillRect(b.x-12,b.y-52,24,10);
  if(b.lit){
-  const fl=1+Math.sin(time/90+b.x)*0.15;const pg=ctx.createLinearGradient(0,b.y-60,0,b.y-560);pg.addColorStop(0,'rgba(255,205,110,.5)');pg.addColorStop(1,'rgba(255,205,110,0)');ctx.fillStyle=pg;ctx.beginPath();ctx.moveTo(b.x-16,b.y-56);ctx.lineTo(b.x+16,b.y-56);ctx.lineTo(b.x+44,b.y-560);ctx.lineTo(b.x-44,b.y-560);ctx.closePath();ctx.fill();
+  const fl=1+Math.sin(time/90+b.x)*0.15;
+  // tall light pillar, visible across the valley, gently breathing
+  const sway=Math.sin(time/1400+b.x)*14;
+  const pg=ctx.createLinearGradient(0,b.y-60,0,b.y-900);pg.addColorStop(0,'rgba(255,205,110,.55)');pg.addColorStop(.55,'rgba(255,190,90,.22)');pg.addColorStop(1,'rgba(255,190,90,0)');ctx.fillStyle=pg;ctx.beginPath();ctx.moveTo(b.x-15,b.y-56);ctx.lineTo(b.x+15,b.y-56);ctx.lineTo(b.x+58+sway,b.y-900);ctx.lineTo(b.x-58+sway,b.y-900);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,240,200,.5)';ctx.beginPath();ctx.moveTo(b.x-5,b.y-56);ctx.lineTo(b.x+5,b.y-56);ctx.lineTo(b.x+16+sway,b.y-900);ctx.lineTo(b.x-16+sway,b.y-900);ctx.closePath();ctx.fill();
+  // expanding aurora rings right after lighting
+  const age=(performance.now()-(b.burst||0))/1000;
+  if(age<2.6)for(let i=0;i<3;i++){const r=age*230-i*70;if(r<=0)continue;
+   ctx.strokeStyle=`rgba(${['95,242,184','124,199,255','255,215,110'][i]},${Math.max(0,.65-age*.25)})`;
+   ctx.lineWidth=7-i*1.6;ctx.beginPath();ctx.ellipse(b.x,b.y-40,r,r*.42,0,0,6.29);ctx.stroke();}
   const g=ctx.createRadialGradient(b.x,b.y-66,4,b.x,b.y-66,150);
   g.addColorStop(0,'rgba(255,190,80,.55)');g.addColorStop(1,'rgba(255,190,80,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y-66,150,0,6.29);ctx.fill();
@@ -194,7 +288,18 @@ function frame(now){
   player.moving=moving;
  for(const tr of trees)if(Math.abs(tr.x-player.x)<26&&Math.abs(tr.y-player.y)<26){const d=Math.hypot(player.x-tr.x,player.y-tr.y);if(d>0&&d<24){player.x=tr.x+(player.x-tr.x)/d*24;player.y=tr.y+(player.y-tr.y)/d*24}}
  for(const h of houses){const d=Math.hypot(player.x-h.x,player.y-h.y);if(d>0&&d<52){player.x=h.x+(player.x-h.x)/d*52;player.y=h.y+(player.y-h.y)/d*52}}
-  for(const s of stars)if(!s.got&&Math.hypot(s.x-player.x,s.y-player.y)<34){s.got=true;starCount++;say('⭐ Fallen star! '+starCount+' / 40');chime(1046)}
+  for(const s of stars)if(!s.got&&Math.hypot(s.x-player.x,s.y-player.y)<34){s.got=true;starCount++;
+   for(let i=0;i<16;i++)particles.push({x:s.x,y:s.y,vx:(Math.random()-.5)*4,vy:-Math.random()*3.5,life:.8,col:['#ffd76e','#fff4e0'][i%2]});
+   const rw=REWARDS[starCount];
+   if(rw){if(rw[1]==='cocoa'){cocoa++;player.stamina=1}else gifts++;
+    say(rw[0]);chime(1175);setTimeout(()=>chime(1568),150);}
+   else{say('⭐ Fallen star! '+starCount+' / 40');chime(1046)}}
+  // leave a fading paw-print trail in the snow
+  if(player.moving&&Math.hypot(player.x-lastPrint.x,player.y-lastPrint.y)>26){
+   printSide*=-1;
+   footprints.push({x:player.x+printSide*7,y:player.y+15,a:Math.atan2(player.y-lastPrint.y,player.x-lastPrint.x),t:time});
+   if(footprints.length>220)footprints.shift();
+   lastPrint={x:player.x,y:player.y};}
  }
  if(started&&player.moving&&keys['shift'])for(let i=0;i<2;i++)particles.push({x:player.x-player.face*14,y:player.y+14,vx:-player.face*(1+Math.random()*2),vy:-Math.random()*1.6,life:.7,col:'#ffffff'});
  for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=0.06;p.life-=0.012}particles=particles.filter(p=>p.life>0);
@@ -243,9 +348,28 @@ function frame(now){
  ctx.fillRect(2796,1936,208,18);ctx.fillRect(2820,1984,160,12);
  // Sledding hill
  ellipse(1800,2280,300,120,'#ffffff');ellipse(1800,2260,220,84,'#f4f9ff');
- // houses, lamps, snowmen, rocks
+ // snow drifts give the ground soft relief
+ for(const d of drifts){if(d.x<cam.x-140||d.x>cam.x+W+140||d.y<cam.y-60||d.y>cam.y+H+60)continue;
+  ellipse(d.x,d.y,d.rx,d.ry,'rgba(255,255,255,.75)');
+  ellipse(d.x,d.y-d.ry*.45,d.rx*.72,d.ry*.6,'rgba(255,255,255,.9)');}
+ // footprints: the fox's own fading trail + old prints along the lamp road
+ for(const f of footprints){const a=Math.max(0,.5-(time-f.t)/14000);if(a<=0)continue;
+  ctx.fillStyle=`rgba(110,135,175,${a})`;
+  ctx.beginPath();ctx.ellipse(f.x,f.y,5,3.4,f.a,0,6.29);ctx.fill();}
  ctx.fillStyle='rgba(120,140,180,.5)';for(let i=0;i<lamps.length-1;i++){for(let j=0;j<4;j++){const t=j/4,px=lamps[i].x+(lamps[i+1].x-lamps[i].x)*t,py=lamps[i].y+(lamps[i+1].y-lamps[i].y)*t;ctx.beginPath();ctx.ellipse(px+(j%2?7:-7),py,4.5,3.2,.6,0,6.29);ctx.fill()}}
+ // fences flanking the lamp road
+ ctx.strokeStyle='rgba(122,90,58,.85)';ctx.lineWidth=3;
+ for(let i=0;i<lamps.length-1;i++){const a=lamps[i],b=lamps[i+1];
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len*30,ny=dx/len*30;
+  for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(a.x+nx*s,a.y+ny*s-8);ctx.lineTo(b.x+nx*s,b.y+ny*s-8);ctx.stroke();
+   for(let j=0;j<=3;j++){const t=j/3,px=a.x+dx*t+nx*s,py=a.y+dy*t+ny*s;
+    ctx.fillStyle='#7a5a3a';ctx.fillRect(px-2,py-15,4,17);
+    ctx.fillStyle='#fff';ctx.fillRect(px-3,py-18,6,4);}}}
+ // houses, stalls, signposts, sleds, lamps, snowmen, rocks
  houses.forEach(house);
+ stalls.forEach(stall);
+ signs.forEach(signpost);
+ sleds.forEach(sled);
  for(const l of lamps){ctx.fillStyle='#4a4238';ctx.fillRect(l.x-2,l.y-30,4,30);
   const g=ctx.createRadialGradient(l.x,l.y-36,2,l.x,l.y-36,44);
   g.addColorStop(0,'rgba(255,214,110,.8)');g.addColorStop(1,'rgba(255,214,110,0)');
@@ -254,10 +378,14 @@ function frame(now){
  for(const s of snowmen){ellipse(s.x,s.y,17,13,'#fff');ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y-20,11,0,6.29);ctx.fill();
   ctx.fillStyle='#e8762c';ctx.beginPath();ctx.moveTo(s.x,s.y-20);ctx.lineTo(s.x+13,s.y-17);ctx.lineTo(s.x,s.y-15);ctx.closePath();ctx.fill();
   ctx.fillStyle='#333';ctx.beginPath();ctx.arc(s.x-3,s.y-24,1.8,0,6.29);ctx.arc(s.x+3,s.y-24,1.8,0,6.29);ctx.fill();}
- for(const r of rocks)ellipse(r.x,r.y,20*r.s,13*r.s,'#9aa7b8');
+ for(const r of rocks){ellipse(r.x,r.y,20*r.s,13*r.s,'#8b98ab');
+  ellipse(r.x-3*r.s,r.y-5*r.s,14*r.s,8*r.s,'#a7b4c6');
+  ellipse(r.x-4*r.s,r.y-9*r.s,11*r.s,5.5*r.s,'rgba(255,255,255,.95)');}
  // depth-sorted: trees, npcs, beacons, stars, player
  const draw=[];
  for(const tr of trees)if(tr.x>cam.x-80&&tr.x<cam.x+W+80&&tr.y>cam.y-120&&tr.y<cam.y+H+80)draw.push({y:tr.y,f:()=>tree(tr.x,tr.y,tr.s,tr.ph,time)});
+ for(const b of bushes)if(b.x>cam.x-60&&b.x<cam.x+W+60&&b.y>cam.y-60&&b.y<cam.y+H+60)draw.push({y:b.y,f:()=>bush(b)});
+ for(const c of crystals)if(c.x>cam.x-60&&c.x<cam.x+W+60&&c.y>cam.y-80&&c.y<cam.y+H+60)draw.push({y:c.y,f:()=>crystal(c,time)});
  for(const n of npcs)draw.push({y:n.y,f:()=>npc(n,time)});
  for(const b of BEACONS)draw.push({y:b.y,f:()=>beacon(b,time)});
  for(const s of stars)if(!s.got){const bobY=Math.sin(time/450+s.ph)*5;
@@ -275,10 +403,19 @@ function frame(now){
    ctx.fillStyle='#fff';ctx.fillText(l.icon+' '+l.name,l.x,l.y-99);}}
  ctx.restore();
  // night tint + aurora
- if(dark>0.03){ctx.fillStyle=`rgba(10,16,48,${dark})`;ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.globalAlpha=Math.min(.28,dark*.7);
-  for(let i=0;i<3;i++){ctx.strokeStyle=['#5ff2b8','#7cc7ff','#c49aff'][i];ctx.lineWidth=13-i*3;
-   ctx.beginPath();for(let x=0;x<=W;x+=40)ctx.lineTo(x,60+i*36+Math.sin(x/220+time/1800+i)*34);ctx.stroke()}
+ auroraBoost=Math.max(0,auroraBoost-dt/5200);
+ const litN=BEACONS.filter(b=>b.lit).length;
+ if(dark>0.03||auroraBoost>0.02){ctx.fillStyle=`rgba(10,16,48,${dark})`;ctx.fillRect(0,0,W,H);
+  ctx.save();
+  // aurora grows with every beacon lit, and flares right after lighting one
+  ctx.globalAlpha=Math.min(.75,dark*.7+litN*.09+auroraBoost*.5);
+  const bands=3+litN;
+  for(let i=0;i<bands;i++){const col=['#5ff2b8','#7cc7ff','#c49aff','#ffd76e','#ff9dc4','#5ff2b8','#7cc7ff'][i];
+   const path=()=>{ctx.beginPath();for(let x=0;x<=W;x+=40)ctx.lineTo(x,52+i*30+Math.sin(x/220+time/(1800-i*140)+i)*34*(1+auroraBoost*.5))};
+   ctx.strokeStyle=col;ctx.globalAlpha=Math.min(.22,dark*.3+litN*.018+auroraBoost*.16);
+   ctx.lineWidth=(30-i*3)*(1+auroraBoost*.8);path();ctx.stroke(); // soft glow underlay
+   ctx.globalAlpha=Math.min(.55,dark*.75+litN*.045+auroraBoost*.38);
+   ctx.lineWidth=(11-i*1.2)*(1+auroraBoost*.8);path();ctx.stroke();}
   ctx.restore();
   // lantern glow around player
   const g=ctx.createRadialGradient(player.x-cam.x,player.y-cam.y,10,player.x-cam.x,player.y-cam.y,210);
@@ -302,7 +439,7 @@ function drawHUD(time){
  ctx.fillText("🦊 Juju's Snowlight Valley",34,46);
  ctx.fillStyle='#fff';ctx.font='15px Georgia';
  ctx.fillText('Quest: '+QUESTS[quest],34,72,330);
- ctx.fillText(`🔥 Beacons ${BEACONS.filter(b=>b.lit).length}/4    ⭐ Stars ${starCount}/40`,34,96);
+ ctx.fillText(`🔥 Beacons ${BEACONS.filter(b=>b.lit).length}/4    ⭐ Stars ${starCount}/40    ☕ ${cocoa}  🎁 ${gifts}`,34,96);
  // stamina
  ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.roundRect(34,104,150,7,4);ctx.fill();
  ctx.fillStyle='#7fe0a8';ctx.beginPath();ctx.roundRect(34,104,150*player.stamina,7,4);ctx.fill();
@@ -376,6 +513,6 @@ window.__game={player,BEACONS,stars,LAND,start:()=>started=true,
  teleport:(x,y)=>{player.x=x;player.y=y},setQuest:q=>quest=q,
  lightAll:()=>BEACONS.forEach(b=>b.lit=true),
  giveStars:n=>{let c=0;for(const s of stars)if(!s.got&&c<n){s.got=true;c++;starCount++}},
- bigMap:v=>bigMap=v,state:()=>({quest,starCount,lit:BEACONS.filter(b=>b.lit).length,x:player.x,y:player.y})};
+ bigMap:v=>bigMap=v,state:()=>({quest,starCount,lit:BEACONS.filter(b=>b.lit).length,cocoa,gifts,prints:footprints.length,x:player.x,y:player.y})};
 requestAnimationFrame(frame);
 </script></body></html>

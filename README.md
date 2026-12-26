@@ -9,8 +9,12 @@ self-contained HTML file. A little fox crosses a snowy valley (3600×2600)
 to relight four sleeping beacons: Pinewood Village, the Aurora Lighthouse,
 Mirror Lake, the Old Windmill, the Star Shrine, Crystal Falls and Sledding
 Hill are joined by a lamp road and a frozen river. Talk to five villagers,
-follow the quest tracker and edge arrow, collect 40 fallen stars, and watch
-the day/night cycle paint aurora over the snow. Keyboard + mouse, offline,
+follow the quest tracker and edge arrow, and collect 40 fallen stars —
+every fifth star earns hot cocoa (stamina refill) or a gift box. The
+valley is dense with pine groves, cabins, market stalls, signposts,
+sleds, ice crystals and snow drifts, and your paw prints trail behind
+you in the snow. Each beacon you light sends a pillar of light skyward
+and makes the aurora flare brighter. Keyboard + mouse, offline,
 no network requests, no dependencies.
 
 ## Run it
